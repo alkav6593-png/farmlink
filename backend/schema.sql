@@ -65,3 +65,15 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   is_read TINYINT(1) NOT NULL DEFAULT 0,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Price history: one price per crop per day, used for the price chart
+CREATE TABLE IF NOT EXISTS price_history (
+  history_id INT AUTO_INCREMENT PRIMARY KEY,
+  crop_name VARCHAR(100) NOT NULL,
+  price_per_kg DECIMAL(10,2) NOT NULL,
+  price_date DATE NOT NULL,
+  changed_by INT NULL,
+  source VARCHAR(10) NOT NULL DEFAULT 'sample',
+  UNIQUE KEY one_price_per_day (crop_name, price_date),
+  INDEX (crop_name, price_date)
+);

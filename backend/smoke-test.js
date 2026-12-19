@@ -123,6 +123,10 @@ function check(name, condition, extra = '') {
     check('admin updates Wheat price', r.status === 200, JSON.stringify(r.data));
     r = await call('GET', '/api/prices');
     check('new price is visible to everyone', r.data.some((p) => p.crop_name === 'Wheat' && Number(p.price_per_kg) === 26.75));
+    r = await call('GET', '/api/prices/history?days=30');
+    check('price history is public and has Wheat today at 26.75', r.status === 200 && r.data.some((p) => p.crop_name === 'Wheat' && Number(p.price_per_kg) === 26.75), JSON.stringify(r.data).slice(0, 120));
+    r = await call('GET', '/api/prices/analysis?crop=Wheat');
+    check('market analysis returns monthly prices and a latest price', r.status === 200 && Array.isArray(r.data.monthly) && r.data.latest && Number(r.data.latest.price) === 26.75, JSON.stringify(r.data).slice(0, 150));
     r = await call('GET', '/api/admin/messages', null, adminToken);
     check('admin reads contact messages', r.status === 200 && r.data.length > 0);
     r = await call('PATCH', `/api/admin/listings/${listingId}/remove`, null, adminToken);

@@ -3,10 +3,8 @@ const db = require('../db');
 const { authRequired, requireRole } = require('../middleware/auth');
 const { wrap, positiveInt, positiveNumber, text, CATEGORIES } = require('../utils');
 
-// ---------- Public: anyone can see available crops ----------
 const publicRouter = express.Router();
 
-// GET /api/listings?category=Grains&search=wheat
 publicRouter.get('/', wrap(async (req, res) => {
   const where = ["l.status = 'available'", 'l.quantity_kg > 0', "u.status = 'active'"];
   const params = [];
@@ -31,12 +29,9 @@ publicRouter.get('/', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// ---------- Farmer: manage only my own crops ----------
 const farmerRouter = express.Router();
 farmerRouter.use(authRequired, requireRole('farmer'));
 
-// Reads and checks the crop fields from the request body.
-// Returns { error } or { data }
 function readCrop(body) {
   const crop_name = text(body.crop_name);
   const category = body.category;
@@ -51,7 +46,6 @@ function readCrop(body) {
   return { data: { crop_name, category, quantity_kg, price_per_kg, location } };
 }
 
-// GET /api/farmer/listings
 farmerRouter.get('/', wrap(async (req, res) => {
   const [rows] = await db.query(
     `SELECT listing_id, crop_name, category, quantity_kg, price_per_kg, location, status, created_at
@@ -62,12 +56,10 @@ farmerRouter.get('/', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// POST /api/farmer/listings   body: { crop_name, category, quantity_kg, price_per_kg, location }
 farmerRouter.post('/', wrap(async (req, res) => {
   const { error, data } = readCrop(req.body);
   if (error) return res.status(400).json({ message: error });
 
-  // If the farmer did not type a location, use the one saved in their profile
   let location = data.location;
   if (!location) {
     const [u] = await db.query('SELECT location FROM users WHERE user_id = ?', [req.user.id]);
@@ -82,12 +74,10 @@ farmerRouter.post('/', wrap(async (req, res) => {
   res.status(201).json({ listing_id: result.insertId, message: 'Crop added' });
 }));
 
-// PUT /api/farmer/listings/:id
 farmerRouter.put('/:id', wrap(async (req, res) => {
   const { error, data } = readCrop(req.body);
   if (error) return res.status(400).json({ message: error });
 
-  // "AND farmer_id = ?" makes sure a farmer can only edit their own crop
   const [result] = await db.query(
     `UPDATE listings
      SET crop_name = ?, category = ?, quantity_kg = ?, price_per_kg = ?,
@@ -101,7 +91,6 @@ farmerRouter.put('/:id', wrap(async (req, res) => {
   res.json({ message: 'Crop updated' });
 }));
 
-// DELETE /api/farmer/listings/:id   (marks it as removed, old orders keep working)
 farmerRouter.delete('/:id', wrap(async (req, res) => {
   const [result] = await db.query(
     "UPDATE listings SET status = 'removed' WHERE listing_id = ? AND farmer_id = ? AND status <> 'removed'",

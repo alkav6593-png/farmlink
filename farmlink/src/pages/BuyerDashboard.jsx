@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
 import DashboardHeader from '../components/DashboardHeader';
 import { api, num } from '../api';
+import { useLang } from '../i18n/LanguageContext';
 
 const categories = ['All', 'Grains', 'Pulses & Oilseeds', 'Vegetables'];
 
 function BuyerDashboard() {
+  const { t, tCrop, tCat, tStatus, tRole } = useLang();
   const [tab, setTab] = useState('browse'); // browse, orders or profile
   const [category, setCategory] = useState('All');
   const [search, setSearch] = useState('');
@@ -59,7 +61,8 @@ function BuyerDashboard() {
   const visibleCrops = availableCrops.filter(
     (c) =>
       (category === 'All' || c.category === category) &&
-      c.name.toLowerCase().includes(search.toLowerCase())
+      (c.name.toLowerCase().includes(search.toLowerCase()) ||
+        tCrop(c.name).toLowerCase().includes(search.toLowerCase()))
   );
 
   const pendingCount = orders.filter((o) => o.status === 'pending').length;
@@ -82,7 +85,7 @@ function BuyerDashboard() {
     try {
       await api('/orders', { method: 'POST', body: { listing_id: orderCrop.id, quantity_kg: qty } });
       await Promise.all([loadOrders(), loadCrops()]);
-      setMessage(`Order placed for ${qty} kg of ${orderCrop.name}. Waiting for the farmer to respond.`);
+      setMessage(t('b.placed', { qty, crop: tCrop(orderCrop.name) }));
       setOrderCrop(null);
       setTab('orders');
     } catch (err) {
@@ -91,11 +94,11 @@ function BuyerDashboard() {
   };
 
   const cancelOrder = async (id) => {
-    if (window.confirm('Cancel this order?')) {
+    if (window.confirm(t('b.cancelAsk'))) {
       try {
         await api(`/orders/${id}/cancel`, { method: 'PATCH' });
         await loadOrders();
-        setMessage('Order cancelled.');
+        setMessage(t('b.cancelled'));
       } catch (err) {
         setMessage(err.message);
       }
@@ -103,9 +106,9 @@ function BuyerDashboard() {
   };
 
   const menu = [
-    ['browse', 'Browse Crops'],
-    ['orders', 'My Orders'],
-    ['profile', 'Profile'],
+    ['browse', t('b.browse')],
+    ['orders', t('b.myOrders')],
+    ['profile', t('d.profile')],
   ];
 
   const orderTotal = orderCrop ? Number(orderQty || 0) * orderCrop.price : 0;
@@ -138,8 +141,8 @@ function BuyerDashboard() {
           {/* Browse Crops */}
           {tab === 'browse' && (
             <>
-              <h2>Browse Crops</h2>
-              <p className="dash-sub">Search listings from farmers and place an order.</p>
+              <h2>{t('b.browse')}</h2>
+              <p className="dash-sub">{t('b.browseSub')}</p>
 
               <div className="filters">
                 <div className="filter-buttons">
@@ -149,7 +152,7 @@ function BuyerDashboard() {
                       className={category === cat ? 'filter-btn active' : 'filter-btn'}
                       onClick={() => setCategory(cat)}
                     >
-                      {cat}
+                      {tCat(cat)}
                     </button>
                   ))}
                 </div>
@@ -157,7 +160,7 @@ function BuyerDashboard() {
                 <input
                   type="text"
                   className="search-box"
-                  placeholder="Search crops"
+                  placeholder={t('mk.search')}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
@@ -166,22 +169,22 @@ function BuyerDashboard() {
               <div className="crop-grid">
                 {visibleCrops.map((crop) => (
                   <div className="card" key={crop.id}>
-                    <span className="crop-tag">{crop.category}</span>
-                    <h3>{crop.name}</h3>
+                    <span className="crop-tag">{tCat(crop.category)}</span>
+                    <h3>{tCrop(crop.name)}</h3>
                     <p className="crop-price">
-                      ₹{crop.price.toFixed(2)} <small>per kg</small>
+                      ₹{crop.price.toFixed(2)} <small>{t('mk.perKg')}</small>
                     </p>
-                    <p className="crop-meta">Available: {crop.qty.toLocaleString('en-IN')} kg</p>
-                    <p className="crop-meta">Farmer: {crop.farmer}, {crop.location}</p>
+                    <p className="crop-meta">{t('mk.available', { n: crop.qty.toLocaleString('en-IN') })}</p>
+                    <p className="crop-meta">{t('mk.farmer', { name: crop.farmer, place: crop.location })}</p>
                     <button className="btn-solid" onClick={() => openOrder(crop)}>
-                      Place Order
+                      {t('mk.order')}
                     </button>
                   </div>
                 ))}
               </div>
 
               {visibleCrops.length === 0 && (
-                <p className="empty">No crops found. Try another search or category.</p>
+                <p className="empty">{t('mk.none')}</p>
               )}
             </>
           )}
@@ -189,40 +192,40 @@ function BuyerDashboard() {
           {/* My Orders */}
           {tab === 'orders' && (
             <>
-              <h2>My Orders</h2>
-              <p className="dash-sub">Track the orders you have placed.</p>
+              <h2>{t('b.myOrders')}</h2>
+              <p className="dash-sub">{t('b.trackSub')}</p>
 
               {orders.length === 0 ? (
-                <p className="empty">You have not placed any orders yet.</p>
+                <p className="empty">{t('b.noOrders')}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="price-table">
                     <thead>
                       <tr>
-                        <th>Order</th>
-                        <th>Crop</th>
-                        <th>Farmer</th>
-                        <th>Quantity (kg)</th>
-                        <th>Price (₹/kg)</th>
-                        <th>Total (₹)</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th>{t('d.order')}</th>
+                        <th>{t('d.crop')}</th>
+                        <th>{t('b.farmer')}</th>
+                        <th>{t('d.quantity')}</th>
+                        <th>{t('b.pricekg')}</th>
+                        <th>{t('b.totalRs')}</th>
+                        <th>{t('d.status')}</th>
+                        <th>{t('d.action')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {orders.map((o) => (
                         <tr key={o.id}>
                           <td>#{String(o.id).slice(-4)}</td>
-                          <td>{o.crop}</td>
+                          <td>{tCrop(o.crop)}</td>
                           <td>{o.farmer}</td>
                           <td>{o.qty.toLocaleString('en-IN')}</td>
                           <td>{o.price.toFixed(2)}</td>
                           <td>{(o.qty * o.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
-                          <td><span className={`status ${o.status}`}>{o.status}</span></td>
+                          <td><span className={`status ${o.status}`}>{tStatus(o.status)}</span></td>
                           <td>
                             {o.status === 'pending' ? (
                               <button className="small-btn danger" onClick={() => cancelOrder(o.id)}>
-                                Cancel
+                                {t('b.cancelBtn')}
                               </button>
                             ) : (
                               '-'
@@ -240,17 +243,17 @@ function BuyerDashboard() {
           {/* Profile */}
           {tab === 'profile' && (
             <>
-              <h2>Profile</h2>
-              <p className="dash-sub">Your account details.</p>
+              <h2>{t('d.profile')}</h2>
+              <p className="dash-sub">{t('d.profileSub')}</p>
 
               <div className="card profile-box">
                 <dl>
-                  <dt>Name</dt>
+                  <dt>{t('d.name')}</dt>
                   <dd>{user ? user.name : '-'}</dd>
-                  <dt>Email</dt>
+                  <dt>{t('d.email')}</dt>
                   <dd>{user ? user.email : '-'}</dd>
-                  <dt>Role</dt>
-                  <dd>{user ? user.role : '-'}</dd>
+                  <dt>{t('d.role')}</dt>
+                  <dd>{user ? tRole(user.role) : '-'}</dd>
                 </dl>
               </div>
             </>
@@ -264,9 +267,9 @@ function BuyerDashboard() {
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <button className="modal-close" onClick={() => setOrderCrop(null)}>×</button>
 
-            <h2>Place Order</h2>
+            <h2>{t('b.title')}</h2>
             <p className="modal-sub">
-              {orderCrop.name} from {orderCrop.farmer}, {orderCrop.location}
+              {t('b.from', { crop: tCrop(orderCrop.name), farmer: orderCrop.farmer, loc: orderCrop.location })}
             </p>
 
             <form onSubmit={confirmOrder}>
@@ -274,23 +277,23 @@ function BuyerDashboard() {
                 type="number"
                 min="1"
                 max={orderCrop.qty}
-                placeholder={`Quantity in kg (max ${orderCrop.qty})`}
+                placeholder={t('b.qtyPh', { max: orderCrop.qty })}
                 value={orderQty}
                 onChange={(e) => setOrderQty(e.target.value)}
                 required
               />
 
               <p className="order-total">
-                Price: ₹{orderCrop.price.toFixed(2)} per kg<br />
-                Total: <strong>₹{orderTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>
+                {t('b.priceLine', { p: orderCrop.price.toFixed(2) })}<br />
+                {t('b.total')}: <strong>₹{orderTotal.toLocaleString('en-IN', { maximumFractionDigits: 2 })}</strong>
               </p>
 
               {orderError && <p style={{ color: '#b3392b', fontSize: 14, margin: '4px 0' }}>{orderError}</p>}
 
               <div className="modal-actions">
-                <button type="submit" className="btn-solid">Confirm Order</button>
+                <button type="submit" className="btn-solid">{t('b.confirm')}</button>
                 <button type="button" className="small-btn" onClick={() => setOrderCrop(null)}>
-                  Cancel
+                  {t('d.cancel')}
                 </button>
               </div>
             </form>

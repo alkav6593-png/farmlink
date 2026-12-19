@@ -1,0 +1,128 @@
+/* Crops section on the front page */
+.showcase-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.showcase-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.crop-photo {
+  aspect-ratio: 5 / 3;
+  background: #eef2ee;
+  overflow: hidden;
+}
+
+.crop-photo-img,
+.crop-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.showcase-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.showcase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.showcase-head h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.showcase-body .crop-tag {
+  margin: 0;
+  white-space: nowrap;
+}
+
+.showcase-about {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.showcase-facts {
+  margin: 4px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.showcase-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.88rem;
+}
+
+.showcase-facts dt {
+  color: var(--muted);
+}
+
+.showcase-facts dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+  text-align: right;
+}
+
+@media (max-width: 960px) {
+  .showcase-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 620px) {
+  .showcase-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Language drop-down in the navigation bar and dashboard header */
+.lang-select {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+.lang-select option { color: #18231d; background: #fff; }
+.lang-select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Keep the menu on one line even with 9 links and long words in other languages */
+@media (min-width: 861px) {
+  .navbar-inner { padding-left: 3%; padding-right: 3%; gap: 14px; }
+  .nav-menu { gap: 14px; }
+  .nav-links { gap: 14px; }
+  .nav-links a { font-size: 0.84rem; }
+  .nav-buttons { gap: 8px; }
+  .nav-buttons .btn-light, .nav-buttons .btn-outline-light { padding-left: 14px; padding-right: 14px; white-space: nowrap; }
+}
+@media (min-width: 861px) and (max-width: 1200px) {
+  .nav-links { gap: 10px; }
+  .nav-links a { font-size: 0.8rem; }
+}

@@ -7,6 +7,9 @@
     "dev": "node --watch server.js",
     "start": "node server.js",
     "admin": "node scripts/createAdmin.js",
+    "history": "node scripts/seedPriceHistory.js",
+    "import": "node scripts/importPrices.js",
+    "live": "node scripts/fetchLivePrices.js",
     "test": "node smoke-test.js"
   },
   "dependencies": {

@@ -46,5 +46,19 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: 'Something went wrong on the server' });
 });
 
+// Make sure the price history table exists (older databases do not have it yet)
+require('./db')
+  .query(`CREATE TABLE IF NOT EXISTS price_history (
+    history_id INT AUTO_INCREMENT PRIMARY KEY,
+    crop_name VARCHAR(100) NOT NULL,
+    price_per_kg DECIMAL(10,2) NOT NULL,
+    price_date DATE NOT NULL,
+    changed_by INT NULL,
+    source VARCHAR(10) NOT NULL DEFAULT 'sample',
+    UNIQUE KEY one_price_per_day (crop_name, price_date),
+    INDEX (crop_name, price_date)
+  )`)
+  .catch((err) => console.error('Could not create price_history:', err.message));
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));

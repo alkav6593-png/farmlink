@@ -1,12 +1,16 @@
+import PriceChart from '../components/PriceChart';
 import { useEffect, useState } from 'react';
 import DashboardHeader from '../components/DashboardHeader';
 import { api, num, showDate } from '../api';
+import { useLang } from '../i18n/LanguageContext';
 
 function AdminDashboard() {
+  const { t, tCrop, tStatus, tRole } = useLang();
   const [tab, setTab] = useState('users'); // users, listings or prices
   const [users, setUsers] = useState([]);
   const [listings, setListings] = useState([]);
   const [prices, setPrices] = useState([]);
+  const [chartKey, setChartKey] = useState(0);
   const [messages, setMessages] = useState([]);
   const [priceCrop, setPriceCrop] = useState('');
   const [newPrice, setNewPrice] = useState('');
@@ -62,11 +66,11 @@ function AdminDashboard() {
   };
 
   const removeListing = async (id) => {
-    if (window.confirm('Remove this listing from the marketplace?')) {
+    if (window.confirm(t('a.removeAsk'))) {
       try {
         await api(`/admin/listings/${id}/remove`, { method: 'PATCH' });
         await loadListings();
-        setMessage('Listing removed.');
+        setMessage(t('a.removed'));
       } catch (err) {
         setMessage(err.message);
       }
@@ -81,7 +85,8 @@ function AdminDashboard() {
         body: { price_per_kg: Number(newPrice) },
       });
       await loadPrices();
-      setMessage(`${priceCrop} price updated.`);
+      setChartKey((k) => k + 1);
+      setMessage(t('a.priceUpdated', { crop: tCrop(priceCrop) }));
       setNewPrice('');
     } catch (err) {
       setMessage(err.message);
@@ -98,10 +103,10 @@ function AdminDashboard() {
   };
 
   const menu = [
-    ['users', 'Users'],
-    ['listings', 'Listings'],
-    ['prices', 'Market Prices'],
-    ['messages', 'Messages'],
+    ['users', t('a.users')],
+    ['listings', t('a.listings')],
+    ['prices', t('a.prices')],
+    ['messages', t('a.messages')],
   ];
 
   return (
@@ -127,18 +132,18 @@ function AdminDashboard() {
           {/* Users */}
           {tab === 'users' && (
             <>
-              <h2>Users</h2>
-              <p className="dash-sub">All registered farmers and buyers.</p>
+              <h2>{t('a.users')}</h2>
+              <p className="dash-sub">{t('a.usersSub')}</p>
 
               <div className="table-wrap">
                 <table className="price-table">
                   <thead>
                     <tr>
-                      <th>Name</th>
-                      <th>Email</th>
-                      <th>Role</th>
-                      <th>Status</th>
-                      <th>Action</th>
+                      <th>{t('d.name')}</th>
+                      <th>{t('d.email')}</th>
+                      <th>{t('d.role')}</th>
+                      <th>{t('d.status')}</th>
+                      <th>{t('d.action')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -146,10 +151,10 @@ function AdminDashboard() {
                       <tr key={u.id}>
                         <td>{u.name}</td>
                         <td>{u.email}</td>
-                        <td style={{ textTransform: 'capitalize' }}>{u.role}</td>
+                        <td>{tRole(u.role)}</td>
                         <td>
                           <span className={u.blocked ? 'status rejected' : 'status available'}>
-                            {u.blocked ? 'blocked' : 'active'}
+                            {u.blocked ? tStatus('blocked') : tStatus('active')}
                           </span>
                         </td>
                         <td>
@@ -157,7 +162,7 @@ function AdminDashboard() {
                             className={u.blocked ? 'small-btn primary' : 'small-btn danger'}
                             onClick={() => toggleBlock(u.id)}
                           >
-                            {u.blocked ? 'Unblock' : 'Block'}
+                            {u.blocked ? t('a.unblock') : t('a.block')}
                           </button>
                         </td>
                       </tr>
@@ -171,31 +176,31 @@ function AdminDashboard() {
           {/* Listings */}
           {tab === 'listings' && (
             <>
-              <h2>Listings</h2>
-              <p className="dash-sub">Remove fake or incorrect crop listings.</p>
+              <h2>{t('a.listings')}</h2>
+              <p className="dash-sub">{t('a.listSub')}</p>
 
               <div className="table-wrap">
                 <table className="price-table">
                   <thead>
                     <tr>
-                      <th>Crop</th>
-                      <th>Farmer</th>
-                      <th>Quantity (kg)</th>
-                      <th>Price (₹/kg)</th>
-                      <th>Status</th>
-                      <th>Action</th>
+                      <th>{t('d.crop')}</th>
+                      <th>{t('a.farmer')}</th>
+                      <th>{t('d.quantity')}</th>
+                      <th>{t('d.price')}</th>
+                      <th>{t('d.status')}</th>
+                      <th>{t('d.action')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {listings.map((l) => (
                       <tr key={l.id}>
-                        <td>{l.crop}</td>
+                        <td>{tCrop(l.crop)}</td>
                         <td>{l.farmer}</td>
                         <td>{l.qty.toLocaleString('en-IN')}</td>
                         <td>{l.price.toFixed(2)}</td>
                         <td>
                           <span className={l.removed ? 'status rejected' : 'status available'}>
-                            {l.removed ? 'removed' : l.status}
+                            {l.removed ? tStatus('removed') : tStatus(l.status)}
                           </span>
                         </td>
                         <td>
@@ -203,7 +208,7 @@ function AdminDashboard() {
                             '-'
                           ) : (
                             <button className="small-btn danger" onClick={() => removeListing(l.id)}>
-                              Remove
+                              {t('a.remove')}
                             </button>
                           )}
                         </td>
@@ -218,22 +223,22 @@ function AdminDashboard() {
           {/* Market Prices */}
           {tab === 'prices' && (
             <>
-              <h2>Market Prices</h2>
-              <p className="dash-sub">Update the prices shown to farmers and buyers.</p>
+              <h2>{t('a.prices')}</h2>
+              <p className="dash-sub">{t('a.pricesSub')}</p>
 
               <div className="table-wrap">
                 <table className="price-table">
                   <thead>
                     <tr>
-                      <th>Crop</th>
-                      <th>Price (₹/kg)</th>
-                      <th>Last updated</th>
+                      <th>{t('d.crop')}</th>
+                      <th>{t('d.price')}</th>
+                      <th>{t('pr.updated')}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {prices.map((p) => (
                       <tr key={p.crop}>
-                        <td>{p.crop}</td>
+                        <td>{tCrop(p.crop)}</td>
                         <td>{p.price.toFixed(2)}</td>
                         <td>{p.date}</td>
                       </tr>
@@ -242,18 +247,21 @@ function AdminDashboard() {
                 </table>
               </div>
 
+              <h2 style={{ marginTop: 28 }}>{t('a.trend')}</h2>
+              <PriceChart refreshKey={chartKey} />
+
               <form className="dash-form" onSubmit={updatePrice} style={{ marginTop: 28 }}>
                 <label>
-                  Crop
+                  {t('d.crop')}
                   <select value={priceCrop} onChange={(e) => setPriceCrop(e.target.value)}>
                     {prices.map((p) => (
-                      <option key={p.crop}>{p.crop}</option>
+                      <option key={p.crop} value={p.crop}>{tCrop(p.crop)}</option>
                     ))}
                   </select>
                 </label>
 
                 <label>
-                  New price (₹ per kg)
+                  {t('a.newPrice')}
                   <input
                     type="number"
                     min="0"
@@ -265,7 +273,7 @@ function AdminDashboard() {
                 </label>
 
                 <div className="form-actions">
-                  <button type="submit" className="btn-solid">Update Price</button>
+                  <button type="submit" className="btn-solid">{t('a.update')}</button>
                 </div>
               </form>
             </>
@@ -274,21 +282,21 @@ function AdminDashboard() {
           {/* Messages from the contact form */}
           {tab === 'messages' && (
             <>
-              <h2>Messages</h2>
-              <p className="dash-sub">Messages sent from the contact form on the home page.</p>
+              <h2>{t('a.messages')}</h2>
+              <p className="dash-sub">{t('a.msgSub')}</p>
 
               {messages.length === 0 ? (
-                <p className="empty">No messages yet.</p>
+                <p className="empty">{t('a.noMsg')}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="price-table">
                     <thead>
                       <tr>
-                        <th>Name</th>
-                        <th>Email</th>
-                        <th>Message</th>
-                        <th>Date</th>
-                        <th>Action</th>
+                        <th>{t('d.name')}</th>
+                        <th>{t('d.email')}</th>
+                        <th>{t('a.message')}</th>
+                        <th>{t('a.date')}</th>
+                        <th>{t('d.action')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -303,7 +311,7 @@ function AdminDashboard() {
                               '-'
                             ) : (
                               <button className="small-btn" onClick={() => markRead(m.message_id)}>
-                                Mark read
+                                {t('a.markRead')}
                               </button>
                             )}
                           </td>

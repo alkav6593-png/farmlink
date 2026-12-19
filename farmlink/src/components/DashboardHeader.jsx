@@ -1,7 +1,10 @@
-﻿import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useLang } from '../i18n/LanguageContext';
+import LanguageSwitcher from './LanguageSwitcher';
 
 function DashboardHeader() {
   const navigate = useNavigate();
+  const { t, tRole } = useLang();
 
   let user = null;
   try {
@@ -19,8 +22,9 @@ function DashboardHeader() {
     <header className="dash-header">
       <div className="dash-brand">FarmLink</div>
       <div className="dash-user">
-        <span>{user ? `${user.name} (${user.role})` : ''}</span>
-        <button className="btn-outline-light" onClick={logout}>Logout</button>
+        <span>{user ? `${user.name} (${tRole(user.role)})` : ''}</span>
+        <LanguageSwitcher />
+        <button className="btn-outline-light" onClick={logout}>{t('nav.logout')}</button>
       </div>
     </header>
   );

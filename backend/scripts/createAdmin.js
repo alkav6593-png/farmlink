@@ -1,5 +1,3 @@
-// Creates (or resets) the administrator account.
-// Usage:  node scripts/createAdmin.js "Admin" admin@farmlink.com Admin@123
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
 const db = require('../db');

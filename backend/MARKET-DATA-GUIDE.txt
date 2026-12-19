@@ -1,0 +1,36 @@
+FarmLink: real market price data
+================================
+
+The website has three kinds of price data.
+
+1. MSP (Minimum Support Price), shown in the "Previous years" section.
+   Official figures of the Government of India, already built into the website.
+   Source: Department of Agriculture and Farmers Welfare, MSP Statement
+   https://desagri.gov.in/wp-content/uploads/2025/12/MSP-Statement_English_As-on-12.12.2025.pdf
+
+2. Daily mandi (market) prices, shown in the "Market analysis" graph.
+   Real data comes from Agmarknet (Government of India) in one of two ways.
+
+   A. From a CSV file (previous years):
+      - Get the CSV of daily mandi prices for your crops. A research copy of the Agmarknet
+        data (2001 onwards, price per quintal) is published by CEDA, Ashoka University:
+        https://agmarknet.ceda.ashoka.edu.in   (the page says: Format CSV)
+        You can also build a CSV from the Agmarknet website: https://agmarknet.gov.in
+      - The CSV needs these columns: date, commodity_name (or commodity), modal_price
+        (state_name is optional). Prices are per quintal.
+      - Save the file in the backend folder, for example mandi.csv, then run:
+            npm run import -- mandi.csv
+        Only your six crops are read: Wheat, Rice, Soyabean, Bengal Gram, Tomato, Onion.
+        To use one state only:  npm run import -- mandi.csv --state "Madhya Pradesh"
+      - The graph then compares the latest 12 months in the file with the 12 months before.
+
+   B. Live prices from the government open data API (today's price):
+      - Register free at https://data.gov.in and create an API key.
+      - Add to backend/.env :   DATA_GOV_API_KEY=your_key
+      - Run:   npm run live
+      This saves today's average mandi price and updates the Market Price list.
+
+3. Sample data.
+   Until a CSV is imported, the graph uses generated sample numbers. The website says
+   "Sample data" under the graph when this is the case. Do not present it as real data.
+   To create or reset sample data:   npm run history

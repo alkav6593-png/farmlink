@@ -3,11 +3,9 @@ const db = require('../db');
 const { authRequired, requireRole } = require('../middleware/auth');
 const { wrap, positiveInt } = require('../utils');
 
-// ---------- Buyer ----------
 const buyerRouter = express.Router();
 buyerRouter.use(authRequired, requireRole('buyer'));
 
-// POST /api/orders   body: { listing_id, quantity_kg }
 buyerRouter.post('/', wrap(async (req, res) => {
   const listingId = positiveInt(req.body.listing_id);
   const quantity = positiveInt(req.body.quantity_kg);
@@ -24,7 +22,6 @@ buyerRouter.post('/', wrap(async (req, res) => {
     return res.status(400).json({ message: `Only ${listing.quantity_kg} kg available` });
   }
 
-  // The price is saved with the order, so a later price change does not affect it
   const [result] = await db.query(
     'INSERT INTO orders (buyer_id, listing_id, quantity_kg, price_per_kg) VALUES (?, ?, ?, ?)',
     [req.user.id, listingId, quantity, listing.price_per_kg]
@@ -36,7 +33,6 @@ buyerRouter.post('/', wrap(async (req, res) => {
   });
 }));
 
-// GET /api/orders/mine
 buyerRouter.get('/mine', wrap(async (req, res) => {
   const [rows] = await db.query(
     `SELECT o.order_id, o.quantity_kg, o.price_per_kg,
@@ -53,7 +49,6 @@ buyerRouter.get('/mine', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// PATCH /api/orders/:id/cancel   (only my own order, only while pending)
 buyerRouter.patch('/:id/cancel', wrap(async (req, res) => {
   const [result] = await db.query(
     "UPDATE orders SET order_status = 'cancelled' WHERE order_id = ? AND buyer_id = ? AND order_status = 'pending'",
@@ -65,11 +60,9 @@ buyerRouter.patch('/:id/cancel', wrap(async (req, res) => {
   res.json({ message: 'Order cancelled' });
 }));
 
-// ---------- Farmer ----------
 const farmerRouter = express.Router();
 farmerRouter.use(authRequired, requireRole('farmer'));
 
-// GET /api/farmer/orders   orders placed on my crops
 farmerRouter.get('/', wrap(async (req, res) => {
   const [rows] = await db.query(
     `SELECT o.order_id, o.quantity_kg, o.price_per_kg,
@@ -86,7 +79,6 @@ farmerRouter.get('/', wrap(async (req, res) => {
   res.json(rows);
 }));
 
-// PATCH /api/farmer/orders/:id   body: { status: 'accepted' | 'rejected' }
 farmerRouter.patch('/:id', wrap(async (req, res) => {
   const status = req.body.status;
   if (status !== 'accepted' && status !== 'rejected') {
@@ -96,8 +88,6 @@ farmerRouter.patch('/:id', wrap(async (req, res) => {
   const conn = await db.getConnection();
   try {
     await conn.beginTransaction();
-
-    // Lock the order and its crop so two accepts cannot sell the same stock twice
     const [rows] = await conn.query(
       `SELECT o.order_id, o.quantity_kg AS order_qty, o.order_status,
               l.listing_id, l.quantity_kg AS stock, l.status AS listing_status

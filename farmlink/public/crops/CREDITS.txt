@@ -1,0 +1,8 @@
+Photo credits (Wikimedia Commons). Keep this list in your project report.
+
+wheat: "Ripe wheat on Menokin Road.jpg" by Nyttend, Public domain. Source: https://commons.wikimedia.org/wiki/File:Ripe_wheat_on_Menokin_Road.jpg
+rice: "Green rice sheaves planted in a paddy field with long shadows at golden hour in Don Det Laos.jpg" by Basile Morin, CC BY-SA 4.0. Source: https://commons.wikimedia.org/wiki/File:Green_rice_sheaves_planted_in_a_paddy_field_with_long_shadows_at_golden_hour_in_Don_Det_Laos.jpg
+soybean: "Soybean field north of Beech Grove, AR.jpg" by Brandonrush, CC0. Source: https://commons.wikimedia.org/wiki/File:Soybean_field_north_of_Beech_Grove,_AR.jpg
+chickpea: "India - Varanasi green peas - 2714.jpg" by Jorge Royan, CC BY-SA 3.0. Source: https://commons.wikimedia.org/wiki/File:India_-_Varanasi_green_peas_-_2714.jpg
+tomato: "Fresh Tomatoes, Green Pepper, Red Onion, and English Cucumbers (8736855569).jpg" by Geoff Peters from Vancouver, BC, Canada, CC BY 2.0. Source: https://commons.wikimedia.org/wiki/File:Fresh_Tomatoes,_Green_Pepper,_Red_Onion,_and_English_Cucumbers_(8736855569).jpg
+onion: "Market at Hildegardplatz in Kempten 03.jpg" by Kritzolina, CC BY-SA 4.0. Source: https://commons.wikimedia.org/wiki/File:Market_at_Hildegardplatz_in_Kempten_03.jpg

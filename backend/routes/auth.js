@@ -17,7 +17,6 @@ const publicUser = (user) => ({
   role: user.role,
 });
 
-// POST /api/auth/register   body: { name, email, password, role, location }
 router.post('/register', wrap(async (req, res) => {
   const name = text(req.body.name);
   const email = text(req.body.email).toLowerCase();
@@ -28,13 +27,12 @@ router.post('/register', wrap(async (req, res) => {
   if (!name || !email || !password) {
     return res.status(400).json({ message: 'Name, email and password are required' });
   }
-  if (!/^\S+@\S+\.\S+$/.test(email)) {
+  if (!/\S+@\S+\.\S+/.test(email)) {
     return res.status(400).json({ message: 'Enter a valid email' });
   }
   if (password.length < 6) {
     return res.status(400).json({ message: 'Password must be at least 6 characters' });
   }
-  // Nobody can register as admin from the website
   if (role !== 'farmer' && role !== 'buyer') {
     return res.status(400).json({ message: 'Role must be farmer or buyer' });
   }
@@ -55,7 +53,6 @@ router.post('/register', wrap(async (req, res) => {
   }
 }));
 
-// POST /api/auth/login   body: { email, password }
 router.post('/login', wrap(async (req, res) => {
   const email = text(req.body.email).toLowerCase();
   const password = typeof req.body.password === 'string' ? req.body.password : '';
@@ -72,7 +69,6 @@ router.post('/login', wrap(async (req, res) => {
   res.json({ token: makeToken(user), user: publicUser(user) });
 }));
 
-// GET /api/auth/me   (needs token) returns the logged-in user
 router.get('/me', authRequired, (req, res) => {
   res.json({ user: req.user });
 });

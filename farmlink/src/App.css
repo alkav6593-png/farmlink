@@ -1,3 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap');
+/* =====================================================
+   FarmLink styles (one file for the whole site)
+   Change the colours in :root and everything updates.
+   ===================================================== */
+
 /* ---------- Base ---------- */
 :root {
   --bg: #f4f6f5;
@@ -20,7 +26,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Gurmukhi', 'Noto Sans Bengali', 'Noto Sans Telugu', 'Noto Sans Kannada', sans-serif;
   background: var(--bg);
   color: var(--ink);
   line-height: 1.6;
@@ -81,6 +87,12 @@ section {
 
 .btn-solid:hover {
   background: var(--green-dark);
+}
+
+.btn-solid.fit {
+  width: auto;
+  align-self: flex-start;
+  margin-top: 4px;
 }
 
 /* ---------- Navbar ---------- */
@@ -315,10 +327,10 @@ section {
   margin-bottom: 6px;
 }
 
-.crop-price {
+.card p.crop-price {
   font-size: 1.4rem;
   font-weight: 700;
-  color: var(--ink) !important;
+  color: var(--ink);
   margin: 6px 0 8px;
 }
 
@@ -328,8 +340,8 @@ section {
   color: var(--muted);
 }
 
-.crop-meta {
-  font-size: 0.88rem !important;
+.card p.crop-meta {
+  font-size: 0.88rem;
 }
 
 .empty {
@@ -338,29 +350,7 @@ section {
   margin-top: 24px;
 }
 
-/* ---------- Footer ---------- */
-.footer {
-  background: var(--green-dark);
-  color: #b9cfc3;
-}
-
-.footer-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 36px 6%;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  font-size: 0.9rem;
-}
-
-.footer h3 {
-  color: #ffffff;
-  font-size: 1.1rem;
-}
-/* ---------- Price table ---------- */
+/* ---------- Tables ---------- */
 .table-wrap {
   max-width: 1200px;
   margin: 0 auto;
@@ -440,19 +430,36 @@ section {
   border-color: var(--green);
 }
 
-.btn-solid.fit {
-  width: auto;
-  align-self: flex-start;
-  margin-top: 4px;
-}
-
 .success {
   color: var(--green);
   font-size: 0.9rem;
   font-weight: 500;
 }
 
-/* ---------- Login / Register popup ---------- */
+/* ---------- Footer ---------- */
+.footer {
+  background: var(--green-dark);
+  color: #b9cfc3;
+}
+
+.footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.9rem;
+}
+
+.footer h3 {
+  color: #ffffff;
+  font-size: 1.1rem;
+}
+
+/* ---------- Popup (login, register, place order) ---------- */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -498,6 +505,12 @@ section {
   color: var(--muted);
 }
 
+.modal .modal-sub {
+  margin: -8px 0 14px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .switch {
   margin-top: 16px;
   font-size: 0.9rem;
@@ -509,119 +522,32 @@ section {
   color: var(--green);
   font-weight: 600;
 }
-/* ---------- Responsive ---------- */
-.nav-menu {
-  display: contents; /* on desktop the wrapper disappears, layout stays the same */
-}
 
-.hamburger {
-  display: none;
-}
-
-@media (max-width: 860px) {
-  .hamburger {
-    display: block;
-    background: none;
-    border: none;
-    color: #ffffff;
-    font-size: 1.8rem;
-    line-height: 1;
-  }
-
-  .nav-menu {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 20px;
-    padding: 20px 6% 26px;
-    background: var(--green-dark);
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  .nav-menu.open {
-    display: flex;
-  }
-
-  .nav-links {
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  .hero-content {
-    padding: 60px 6%;
-  }
-
-  .hero h1 {
-    font-size: 2rem;
-  }
-
-  .section {
-    padding: 56px 6%;
-  }
-
-  .module-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .search-box {
-    width: 100%;
-    min-width: 0;
-  }
-}
-/* ---------- Admin link in footer ---------- */
-.footer-right {
-  text-align: right;
-}
-
-.admin-link {
-  background: none;
-  border: none;
-  color: #ffffff;
-  font-family: inherit;
+.order-total {
   font-size: 0.9rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  margin-bottom: 6px;
-  padding: 0;
-  cursor: pointer;
-}
-
-.admin-link:hover {
-  color: #b9cfc3;
-}
-
-@media (max-width: 860px) {
-  .footer-right {
-    text-align: left;
-  }
-}
-/* ---------- Placeholder pages ---------- */
-.placeholder-page {
-  max-width: 600px;
-  margin: 100px auto;
-  padding: 0 6%;
-}
-
-.placeholder-page h1 {
-  font-size: 2rem;
-  margin-bottom: 10px;
-}
-
-.placeholder-page p {
   color: var(--muted);
-  margin-bottom: 20px;
+  line-height: 1.7;
 }
 
-.placeholder-page a {
-  color: var(--green);
-  font-weight: 600;
-  text-decoration: underline;
+.order-total strong {
+  color: var(--ink);
+  font-size: 1.05rem;
 }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.modal-actions .btn-solid {
+  margin-top: 0;
+}
+
+.modal-actions .small-btn {
+  padding: 10px 20px;
+  font-size: 0.92rem;
+}
+
 /* ---------- Login role tabs ---------- */
 .role-tabs {
   display: flex;
@@ -655,6 +581,7 @@ section {
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
+
 /* ---------- Dashboard header ---------- */
 .dash-header {
   display: flex;
@@ -678,7 +605,7 @@ section {
   color: #b9cfc3;
 }
 
-/* ---------- Farmer dashboard ---------- */
+/* ---------- Dashboard layout (farmer, buyer, admin) ---------- */
 .dash-layout {
   display: grid;
   grid-template-columns: 220px 1fr;
@@ -809,6 +736,11 @@ section {
   color: #9a2f22;
 }
 
+.status.cancelled {
+  background: #e8eaed;
+  color: #4b5563;
+}
+
 .row-actions {
   display: flex;
   gap: 8px;
@@ -915,7 +847,69 @@ section {
   color: var(--muted);
 }
 
+/* ---------- Mobile menu and responsive (keep this LAST) ---------- */
+.nav-menu {
+  display: contents; /* on desktop the wrapper disappears, layout stays the same */
+}
+
+.hamburger {
+  display: none;
+}
+
 @media (max-width: 860px) {
+  .hamburger {
+    display: block;
+    background: none;
+    border: none;
+    color: #ffffff;
+    font-size: 1.8rem;
+    line-height: 1;
+  }
+
+  .nav-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 20px 6% 26px;
+    background: var(--green-dark);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .nav-menu.open {
+    display: flex;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .hero-content {
+    padding: 60px 6%;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .section {
+    padding: 56px 6%;
+  }
+
+  .module-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .search-box {
+    width: 100%;
+    min-width: 0;
+  }
+
   .dash-layout {
     grid-template-columns: 1fr;
   }

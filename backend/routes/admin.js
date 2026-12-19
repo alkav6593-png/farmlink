@@ -72,6 +72,13 @@ router.put('/prices/:crop', wrap(async (req, res) => {
                              updated_by = VALUES(updated_by)`,
     [crop, price, req.user.id]
   );
+  // Keep a record for the price chart (one row per crop per day)
+  await db.query(
+    `INSERT INTO price_history (crop_name, price_per_kg, price_date, changed_by, source)
+     VALUES (?, ?, CURDATE(), ?, 'admin')
+     ON DUPLICATE KEY UPDATE price_per_kg = VALUES(price_per_kg), changed_by = VALUES(changed_by), source = 'admin'`,
+    [crop, price, req.user.id]
+  );
   res.json({ message: 'Price saved' });
 }));
 

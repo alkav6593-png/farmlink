@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import DashboardHeader from '../components/DashboardHeader';
 import { api, num } from '../api';
+import { useLang } from '../i18n/LanguageContext';
 
 const categoryOptions = ['Grains', 'Pulses & Oilseeds', 'Vegetables'];
 
 const emptyForm = { name: '', category: 'Grains', qty: '', price: '', location: '' };
 
 function FarmerDashboard() {
+  const { t, tCrop, tCat, tStatus, tRole } = useLang();
   const [tab, setTab] = useState('crops'); // crops, add, orders or profile
   const [crops, setCrops] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -85,10 +87,10 @@ function FarmerDashboard() {
     try {
       if (editingId) {
         await api('/farmer/listings/' + editingId, { method: 'PUT', body });
-        setMessage('Listing updated.');
+        setMessage(t('d.updated'));
       } else {
         await api('/farmer/listings', { method: 'POST', body });
-        setMessage('Crop added to your listings.');
+        setMessage(t('d.added'));
       }
       await loadCrops();
       setForm(emptyForm);
@@ -113,11 +115,11 @@ function FarmerDashboard() {
   };
 
   const deleteCrop = async (id) => {
-    if (window.confirm('Delete this listing?')) {
+    if (window.confirm(t('d.delAsk'))) {
       try {
         await api('/farmer/listings/' + id, { method: 'DELETE' });
         await loadCrops();
-        setMessage('Listing deleted.');
+        setMessage(t('d.deleted'));
       } catch (err) {
         setMessage(err.message);
       }
@@ -128,17 +130,17 @@ function FarmerDashboard() {
     try {
       await api('/farmer/orders/' + id, { method: 'PATCH', body: { status } });
       await Promise.all([loadOrders(), loadCrops()]); // accepting an order lowers the stock
-      setMessage(`Order #${id} ${status}.`);
+      setMessage(t('d.orderMsg', { id, status: tStatus(status) }));
     } catch (err) {
       setMessage(err.message);
     }
   };
 
   const menu = [
-    ['crops', 'My Crops'],
-    ['add', editingId ? 'Edit Crop' : 'Add Crop'],
-    ['orders', 'Orders'],
-    ['profile', 'Profile'],
+    ['crops', t('d.myCrops')],
+    ['add', editingId ? t('d.editCrop') : t('d.addCrop')],
+    ['orders', t('d.orders')],
+    ['profile', t('d.profile')],
   ];
 
   return (
@@ -169,53 +171,53 @@ function FarmerDashboard() {
           {/* My Crops */}
           {tab === 'crops' && (
             <>
-              <h2>My Crops</h2>
-              <p className="dash-sub">Your current crop listings.</p>
+              <h2>{t('d.myCrops')}</h2>
+              <p className="dash-sub">{t('d.cropsSub')}</p>
 
               <div className="stat-grid">
                 <div className="card">
                   <div className="stat-number">{crops.length}</div>
-                  <div className="stat-label">Total listings</div>
+                  <div className="stat-label">{t('d.total')}</div>
                 </div>
                 <div className="card">
                   <div className="stat-number">{availableKg.toLocaleString('en-IN')} kg</div>
-                  <div className="stat-label">Available quantity</div>
+                  <div className="stat-label">{t('d.qtyAvail')}</div>
                 </div>
                 <div className="card">
                   <div className="stat-number">{pendingCount}</div>
-                  <div className="stat-label">Pending orders</div>
+                  <div className="stat-label">{t('d.pending')}</div>
                 </div>
               </div>
 
               {crops.length === 0 ? (
-                <p className="empty">No listings yet. Use Add Crop to create one.</p>
+                <p className="empty">{t('d.noListings')}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="price-table">
                     <thead>
                       <tr>
-                        <th>Crop</th>
-                        <th>Category</th>
-                        <th>Quantity (kg)</th>
-                        <th>Price (₹/kg)</th>
-                        <th>Location</th>
-                        <th>Status</th>
-                        <th>Actions</th>
+                        <th>{t('d.crop')}</th>
+                        <th>{t('d.category')}</th>
+                        <th>{t('d.quantity')}</th>
+                        <th>{t('d.price')}</th>
+                        <th>{t('d.location')}</th>
+                        <th>{t('d.status')}</th>
+                        <th>{t('d.actions')}</th>
                       </tr>
                     </thead>
                     <tbody>
                       {crops.map((c) => (
                         <tr key={c.id}>
-                          <td>{c.name}</td>
-                          <td>{c.category}</td>
+                          <td>{tCrop(c.name)}</td>
+                          <td>{tCat(c.category)}</td>
                           <td>{c.qty.toLocaleString('en-IN')}</td>
                           <td>{c.price.toFixed(2)}</td>
                           <td>{c.location}</td>
-                          <td><span className={`status ${c.status}`}>{c.status}</span></td>
+                          <td><span className={`status ${c.status}`}>{tStatus(c.status)}</span></td>
                           <td>
                             <div className="row-actions">
-                              <button className="small-btn" onClick={() => startEdit(c)}>Edit</button>
-                              <button className="small-btn danger" onClick={() => deleteCrop(c.id)}>Delete</button>
+                              <button className="small-btn" onClick={() => startEdit(c)}>{t('d.edit')}</button>
+                              <button className="small-btn danger" onClick={() => deleteCrop(c.id)}>{t('d.delete')}</button>
                             </div>
                           </td>
                         </tr>
@@ -230,48 +232,48 @@ function FarmerDashboard() {
           {/* Add / Edit Crop */}
           {tab === 'add' && (
             <>
-              <h2>{editingId ? 'Edit Crop' : 'Add Crop'}</h2>
+              <h2>{editingId ? t('d.editCrop') : t('d.addCrop')}</h2>
               <p className="dash-sub">
-                {editingId ? 'Change the details and save.' : 'Create a new crop listing for buyers.'}
+                {editingId ? t('d.editSub') : t('d.addSub')}
               </p>
 
               <form className="dash-form" onSubmit={handleSubmit}>
                 <label>
-                  Crop name
-                  <input name="name" value={form.name} onChange={handleChange} placeholder="e.g. Wheat" required />
+                  {t('d.cropName')}
+                  <input name="name" value={form.name} onChange={handleChange} placeholder={t('d.eg')} required />
                 </label>
 
                 <label>
-                  Category
+                  {t('d.category')}
                   <select name="category" value={form.category} onChange={handleChange}>
                     {categoryOptions.map((c) => (
-                      <option key={c}>{c}</option>
+                      <option key={c} value={c}>{tCat(c)}</option>
                     ))}
                   </select>
                 </label>
 
                 <div className="form-row">
                   <label>
-                    Quantity (kg)
+                    {t('d.quantity')}
                     <input name="qty" type="number" min="1" value={form.qty} onChange={handleChange} required />
                   </label>
                   <label>
-                    Expected price (₹ per kg)
+                    {t('d.expected')}
                     <input name="price" type="number" min="0" step="0.01" value={form.price} onChange={handleChange} required />
                   </label>
                 </div>
 
                 <label>
-                  Location
-                  <input name="location" value={form.location} onChange={handleChange} placeholder="Village or town" required />
+                  {t('d.location')}
+                  <input name="location" value={form.location} onChange={handleChange} placeholder={t('d.village')} required />
                 </label>
 
                 <div className="form-actions">
                   <button type="submit" className="btn-solid">
-                    {editingId ? 'Save Changes' : 'Add Listing'}
+                    {editingId ? t('d.save') : t('d.addListing')}
                   </button>
                   <button type="button" className="small-btn" onClick={() => goTo('crops')}>
-                    Cancel
+                    {t('d.cancel')}
                   </button>
                 </div>
               </form>
@@ -281,23 +283,23 @@ function FarmerDashboard() {
           {/* Orders */}
           {tab === 'orders' && (
             <>
-              <h2>Orders</h2>
-              <p className="dash-sub">Orders placed by buyers on your crops.</p>
+              <h2>{t('d.orders')}</h2>
+              <p className="dash-sub">{t('d.ordersSub')}</p>
 
               {orders.length === 0 ? (
-                <p className="empty">No orders yet.</p>
+                <p className="empty">{t('d.noOrders')}</p>
               ) : (
                 <div className="table-wrap">
                   <table className="price-table">
                     <thead>
                       <tr>
-                        <th>Order</th>
-                        <th>Buyer</th>
-                        <th>Crop</th>
-                        <th>Quantity (kg)</th>
-                        <th>Amount (₹)</th>
-                        <th>Status</th>
-                        <th>Action</th>
+                        <th>{t('d.order')}</th>
+                        <th>{t('d.buyer')}</th>
+                        <th>{t('d.crop')}</th>
+                        <th>{t('d.quantity')}</th>
+                        <th>{t('d.amount')}</th>
+                        <th>{t('d.status')}</th>
+                        <th>{t('d.action')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -305,15 +307,15 @@ function FarmerDashboard() {
                         <tr key={o.id}>
                           <td>#{o.id}</td>
                           <td>{o.buyer}</td>
-                          <td>{o.crop}</td>
+                          <td>{tCrop(o.crop)}</td>
                           <td>{o.qty.toLocaleString('en-IN')}</td>
                           <td>{(o.qty * o.price).toLocaleString('en-IN', { maximumFractionDigits: 2 })}</td>
-                          <td><span className={`status ${o.status}`}>{o.status}</span></td>
+                          <td><span className={`status ${o.status}`}>{tStatus(o.status)}</span></td>
                           <td>
                             {o.status === 'pending' ? (
                               <div className="row-actions">
-                                <button className="small-btn primary" onClick={() => updateOrder(o.id, 'accepted')}>Accept</button>
-                                <button className="small-btn danger" onClick={() => updateOrder(o.id, 'rejected')}>Reject</button>
+                                <button className="small-btn primary" onClick={() => updateOrder(o.id, 'accepted')}>{t('d.accept')}</button>
+                                <button className="small-btn danger" onClick={() => updateOrder(o.id, 'rejected')}>{t('d.reject')}</button>
                               </div>
                             ) : (
                               '-'
@@ -331,17 +333,17 @@ function FarmerDashboard() {
           {/* Profile */}
           {tab === 'profile' && (
             <>
-              <h2>Profile</h2>
-              <p className="dash-sub">Your account details.</p>
+              <h2>{t('d.profile')}</h2>
+              <p className="dash-sub">{t('d.profileSub')}</p>
 
               <div className="card profile-box">
                 <dl>
-                  <dt>Name</dt>
+                  <dt>{t('d.name')}</dt>
                   <dd>{user ? user.name : '-'}</dd>
-                  <dt>Email</dt>
+                  <dt>{t('d.email')}</dt>
                   <dd>{user ? user.email : '-'}</dd>
-                  <dt>Role</dt>
-                  <dd>{user ? user.role : '-'}</dd>
+                  <dt>{t('d.role')}</dt>
+                  <dd>{user ? tRole(user.role) : '-'}</dd>
                 </dl>
               </div>
             </>
