@@ -3,10 +3,10 @@
 A direct farmer-to-buyer crop marketplace with market price analysis in 8 languages.
 B.Tech minor project, Oriental Institute of Science & Technology.
 
-**Team:** [Anudesh Soni 
-Alka Varma
-Anushka Singh
-Anant Bhrgava
+**Team:** [Anudesh Soni, 
+Alka Varma,
+Anushka Singh,
+Anant Bhrgava,
 Archita Jain]
 
 ## Problem
