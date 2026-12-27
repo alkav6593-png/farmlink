@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, num, showDate } from '../api';
+import { api, num } from '../api';
 import CropArt from '../components/CropArt';
-import PriceChart from '../components/PriceChart';
 import MarketAnalysis from '../components/MarketAnalysis';
 import MspHistory from '../components/MspHistory';
 import LanguageSwitcher from '../components/LanguageSwitcher';
@@ -24,12 +23,12 @@ function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [loginRole, setLoginRole] = useState('farmer'); // tab chosen in the Login popup
   const [crops, setCrops] = useState([]);
-  const [prices, setPrices] = useState([]);
+  const [prices, setPrices] = useState([]);   // latest real price of each crop, from price_history
   const [authError, setAuthError] = useState('');
   const [contactError, setContactError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Load crops and market prices from the backend when the page opens
+  // Load crops and the latest real prices from the backend when the page opens
   useEffect(() => {
     api('/listings')
       .then((rows) =>
@@ -46,7 +45,7 @@ function Home() {
         )
       )
       .catch(() => setCrops([]));
-    api('/prices')
+    api('/prices/latest')
       .then(setPrices)
       .catch(() => setPrices([]));
   }, []);
@@ -147,7 +146,6 @@ function Home() {
               <a href="#crops" onClick={() => setMenuOpen(false)}>{t('nav.crops')}</a>
               <a href="#about" onClick={() => setMenuOpen(false)}>{t('nav.modules')}</a>
               <a href="#products" onClick={() => setMenuOpen(false)}>{t('nav.marketplace')}</a>
-              <a href="#prices" onClick={() => setMenuOpen(false)}>{t('nav.prices')}</a>
               <a href="#analysis" onClick={() => setMenuOpen(false)}>{t('nav.analysis')}</a>
               <a href="#msp" onClick={() => setMenuOpen(false)}>{t('nav.msp')}</a>
               <a href="#contact" onClick={() => setMenuOpen(false)}>{t('nav.contact')}</a>
@@ -312,41 +310,6 @@ function Home() {
         {visibleCrops.length === 0 && (
           <p className="empty">{t('mk.none')}</p>
         )}
-      </section>
-
-      {/* Price Table */}
-      <section className="section" id="prices">
-        <div className="section-heading">
-          <p className="label dark">{t('pr.label')}</p>
-          <h2>{t('pr.title')}</h2>
-        </div>
-
-        <div className="table-wrap">
-          <table className="price-table">
-            <thead>
-              <tr>
-                <th>{t('pr.crop')}</th>
-                <th>{t('pr.market')}</th>
-                <th>{t('pr.updated')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {prices.map((p) => (
-                <tr key={p.crop_name}>
-                  <td>{tCrop(p.crop_name)}</td>
-                  <td>₹{num(p.price_per_kg).toFixed(2)}</td>
-                  <td>{showDate(p.price_date)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="section-heading" style={{ marginTop: 40 }}>
-          <p className="label dark">{t('tr.label')}</p>
-          <h2>{t('tr.title')}</h2>
-        </div>
-        <PriceChart />
       </section>
 
       {/* Market analysis and last year's prices */}

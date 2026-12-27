@@ -125,3 +125,7 @@ No online payment, delivery tracking or notifications yet. Planned: online payme
 ## References
 
 React (https://react.dev), Express (https://expressjs.com), MySQL (https://dev.mysql.com/doc/), Vite (https://vite.dev), JSON Web Token RFC 7519 (https://www.rfc-editor.org/rfc/rfc7519), Agmarknet (https://agmarknet.ceda.ashoka.edu.in), data.gov.in (https://www.data.gov.in).
+
+## Deployment
+The project is deployed with TiDB Cloud (MySQL database), Render (Node.js API) and Netlify (React website).
+Full steps are in [DEPLOY-GUIDE.md](DEPLOY-GUIDE.md).

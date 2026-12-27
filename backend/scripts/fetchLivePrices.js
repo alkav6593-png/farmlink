@@ -1,5 +1,5 @@
 // Pulls today's mandi prices from the government open data API (data.gov.in) and saves them
-// as the current market price and as today's point on the chart.
+// in price_history (the table behind the analysis graph and the crop cards).
 // Needs a free API key from data.gov.in (see MARKET-DATA-GUIDE.txt) in backend/.env:
 //   DATA_GOV_API_KEY=your_key
 //   LIVE_STATE=Madhya Pradesh        (optional, one state only)
@@ -35,11 +35,6 @@ const toIso = (d) => { const m = String(d).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})
       await db.query(
         `INSERT INTO price_history (crop_name, price_per_kg, price_date, source) VALUES (?, ?, ?, 'live')
          ON DUPLICATE KEY UPDATE price_per_kg = VALUES(price_per_kg), source = 'live'`,
-        [crop.name, price, latest]
-      );
-      await db.query(
-        `INSERT INTO market_prices (crop_name, price_per_kg, price_date) VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE price_per_kg = VALUES(price_per_kg), price_date = VALUES(price_date)`,
         [crop.name, price, latest]
       );
       console.log(`${crop.name}: Rs ${price.toFixed(2)} per kg on ${latest} (average of ${day.length} markets)`);

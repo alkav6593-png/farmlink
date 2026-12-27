@@ -28,7 +28,8 @@ The website has three kinds of price data.
       - Register free at https://data.gov.in and create an API key.
       - Add to backend/.env :   DATA_GOV_API_KEY=your_key
       - Run:   npm run live
-      This saves today's average mandi price and updates the Market Price list.
+      This saves today's average mandi price in price_history. The graph and the crop cards
+      on the home page read from that table. Prices are never typed in by hand.
 
 3. Sample data.
    Until a CSV is imported, the graph uses generated sample numbers. The website says

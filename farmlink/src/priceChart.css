@@ -35,3 +35,47 @@
 @media (max-width: 620px) { .chart-stats.five { grid-template-columns: repeat(2, 1fr); } }
 .chart-svg .bar { fill: var(--green); }
 .chart-svg .bar-value { font-size: 13px; font-weight: 600; fill: var(--ink); }
+/* ADD THIS AT THE END of src/priceChart.css (it overrides the older rules).
+   If priceChart.css already has a .chart-svg rule with a fixed width or height,
+   delete that old rule. */
+
+/* The chart card never grows past a comfortable size and stays centred */
+.price-chart {
+  width: 100%;
+  max-width: 860px;
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
+}
+
+/* The box that is measured by useChartWidth. The svg inside is drawn at this width. */
+.chart-box {
+  width: 100%;
+  min-width: 0;
+}
+.chart-svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Crop buttons wrap onto more lines instead of pushing the page wider */
+.chart-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* The number tiles fill the width and wrap on small screens */
+.chart-stats,
+.chart-stats.five {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+@media (max-width: 520px) {
+  .chart-tab { padding: 6px 10px; font-size: 14px; }
+  .chart-stats b { font-size: 18px; }
+  .chart-stats span { font-size: 13px; }
+}

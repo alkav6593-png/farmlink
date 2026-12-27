@@ -1,17 +1,20 @@
 import { useState } from 'react';
 import { useLang } from '../i18n/LanguageContext';
 import { mspData, mspSeasons } from '../mspData';
+import useChartWidth from '../useChartWidth';
 import '../priceChart.css';
-
-const W = 800;
-const H = 280;
-const PAD = { left: 56, right: 16, top: 16, bottom: 34 };
 
 // Bar chart of the official support price (MSP) of one crop over the last seasons
 export default function MspHistory() {
   const { t, tCrop, locale } = useLang();
+  const [boxRef, W] = useChartWidth();
   const [slug, setSlug] = useState(mspData[0].slug);
   const crop = mspData.find((c) => c.slug === slug);
+
+  // Sizes follow the width of the box, so the chart fits every screen
+  const small = W < 520;
+  const H = small ? 240 : 280;
+  const PAD = { left: small ? 48 : 56, right: 12, top: 16, bottom: 34 };
 
   const max = Math.max(...crop.values);
   const min = Math.min(...crop.values);
@@ -54,24 +57,33 @@ export default function MspHistory() {
       </div>
 
       <p className="chart-title">{t('msp.perQ')}</p>
-      <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label={`${tCrop(crop.name)}: ${t('msp.perQ')}`}>
-        {ticks.map((v) => (
-          <g key={v}>
-            <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="grid" />
-            <text x={PAD.left - 8} y={y(v) + 4} textAnchor="end" className="axis">{fmt(Math.round(v))}</text>
-          </g>
-        ))}
-        {crop.values.map((v, i) => {
-          const cx = PAD.left + slot * i + slot / 2;
-          return (
-            <g key={mspSeasons[i]}>
-              <rect x={cx - barW / 2} y={y(v)} width={barW} height={H - PAD.bottom - y(v)} rx="3" className="bar" />
-              <text x={cx} y={y(v) - 6} textAnchor="middle" className="bar-value">{fmt(v)}</text>
-              <text x={cx} y={H - 10} textAnchor="middle" className="axis">{mspSeasons[i]}</text>
+      <div ref={boxRef} className="chart-box">
+        <svg
+          width={W}
+          height={H}
+          viewBox={`0 0 ${W} ${H}`}
+          className="chart-svg"
+          role="img"
+          aria-label={`${tCrop(crop.name)}: ${t('msp.perQ')}`}
+        >
+          {ticks.map((v) => (
+            <g key={v}>
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} className="grid" />
+              <text x={PAD.left - 6} y={y(v) + 4} textAnchor="end" className="axis">{fmt(Math.round(v))}</text>
             </g>
-          );
-        })}
-      </svg>
+          ))}
+          {crop.values.map((v, i) => {
+            const cx = PAD.left + slot * i + slot / 2;
+            return (
+              <g key={mspSeasons[i]}>
+                <rect x={cx - barW / 2} y={y(v)} width={barW} height={H - PAD.bottom - y(v)} rx="3" className="bar" />
+                <text x={cx} y={y(v) - 6} textAnchor="middle" className="bar-value">{fmt(v)}</text>
+                <text x={cx} y={H - 10} textAnchor="middle" className="axis">{mspSeasons[i]}</text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
       <p className="chart-note">{t('msp.none')} {t('msp.source')}</p>
     </div>
   );

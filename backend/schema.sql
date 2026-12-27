@@ -40,23 +40,6 @@ CREATE TABLE IF NOT EXISTS orders (
   FOREIGN KEY (listing_id) REFERENCES listings(listing_id)
 );
 
-CREATE TABLE IF NOT EXISTS market_prices (
-  price_id INT AUTO_INCREMENT PRIMARY KEY,
-  crop_name VARCHAR(100) NOT NULL UNIQUE,
-  price_per_kg DECIMAL(10,2) NOT NULL,
-  price_date DATE NOT NULL,
-  updated_by INT,
-  FOREIGN KEY (updated_by) REFERENCES users(user_id)
-);
-
-INSERT IGNORE INTO market_prices (crop_name, price_per_kg, price_date) VALUES
-  ('Wheat', 24.50, CURDATE()),
-  ('Rice', 23.50, CURDATE()),
-  ('Soybean', 49.00, CURDATE()),
-  ('Chickpea', 56.50, CURDATE()),
-  ('Tomato', 17.50, CURDATE()),
-  ('Onion', 15.00, CURDATE());
-
 CREATE TABLE IF NOT EXISTS contact_messages (
   message_id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,

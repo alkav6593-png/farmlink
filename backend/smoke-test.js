@@ -106,8 +106,10 @@ function check(name, condition, extra = '') {
   check('buyer cancels a pending order', r.status === 200, JSON.stringify(r.data));
 
   console.log('\n7. Prices and contact form');
-  r = await call('GET', '/api/prices');
-  check('market prices are public', r.status === 200 && Array.isArray(r.data) && r.data.length > 0);
+  r = await call('GET', '/api/prices/crops');
+  check('crops with price data are public', r.status === 200 && Array.isArray(r.data));
+  r = await call('GET', '/api/prices/latest');
+  check('latest prices are public', r.status === 200 && Array.isArray(r.data));
   r = await call('POST', '/api/contact', { name: 'Visitor', email: 'visitor@test.com', message: 'Hello from the smoke test' });
   check('contact message is saved', r.status === 201, JSON.stringify(r.data));
 
@@ -119,14 +121,8 @@ function check(name, condition, extra = '') {
     r = await call('GET', '/api/admin/users', null, adminToken);
     const buyerRow = r.status === 200 && r.data.find((u) => u.email === buyer.email);
     check('admin sees users, no admin in the list', !!buyerRow && !r.data.some((u) => u.role === 'admin'));
-    r = await call('PUT', '/api/admin/prices/Wheat', { price_per_kg: 26.75 }, adminToken);
-    check('admin updates Wheat price', r.status === 200, JSON.stringify(r.data));
-    r = await call('GET', '/api/prices');
-    check('new price is visible to everyone', r.data.some((p) => p.crop_name === 'Wheat' && Number(p.price_per_kg) === 26.75));
-    r = await call('GET', '/api/prices/history?days=30');
-    check('price history is public and has Wheat today at 26.75', r.status === 200 && r.data.some((p) => p.crop_name === 'Wheat' && Number(p.price_per_kg) === 26.75), JSON.stringify(r.data).slice(0, 120));
     r = await call('GET', '/api/prices/analysis?crop=Wheat');
-    check('market analysis returns monthly prices and a latest price', r.status === 200 && Array.isArray(r.data.monthly) && r.data.latest && Number(r.data.latest.price) === 26.75, JSON.stringify(r.data).slice(0, 150));
+    check('market analysis answers (data comes from price_history)', r.status === 200 && Array.isArray(r.data.monthly), JSON.stringify(r.data).slice(0, 150));
     r = await call('GET', '/api/admin/messages', null, adminToken);
     check('admin reads contact messages', r.status === 200 && r.data.length > 0);
     r = await call('PATCH', `/api/admin/listings/${listingId}/remove`, null, adminToken);

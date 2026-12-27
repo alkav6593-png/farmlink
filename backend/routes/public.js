@@ -4,23 +4,20 @@ const { wrap, text } = require('../utils');
 
 const router = express.Router();
 
-// GET /api/prices   market prices, visible to everyone
-router.get('/prices', wrap(async (req, res) => {
-  const [rows] = await db.query(
-    'SELECT crop_name, price_per_kg, price_date FROM market_prices ORDER BY crop_name'
-  );
-  res.json(rows);
+// GET /api/prices/crops   crops that have price data (used by the analysis graph)
+router.get('/prices/crops', wrap(async (req, res) => {
+  const [rows] = await db.query('SELECT DISTINCT crop_name FROM price_history ORDER BY crop_name');
+  res.json(rows.map((r) => r.crop_name));
 }));
 
-// GET /api/prices/history?days=30   price of every crop for the last N days (default 30, max 365)
-router.get('/prices/history', wrap(async (req, res) => {
-  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 2), 365);
+// GET /api/prices/latest   newest price of every crop, from price_history (real data after import)
+router.get('/prices/latest', wrap(async (req, res) => {
   const [rows] = await db.query(
-    `SELECT crop_name, price_per_kg, DATE_FORMAT(price_date, '%Y-%m-%d') AS price_date
-     FROM price_history
-     WHERE price_date >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
-     ORDER BY crop_name, price_date`,
-    [days]
+    `SELECT h.crop_name, h.price_per_kg, DATE_FORMAT(h.price_date, '%Y-%m-%d') AS price_date
+     FROM price_history h
+     JOIN (SELECT crop_name, MAX(price_date) AS d FROM price_history GROUP BY crop_name) m
+       ON m.crop_name = h.crop_name AND m.d = h.price_date
+     ORDER BY h.crop_name`
   );
   res.json(rows);
 }));

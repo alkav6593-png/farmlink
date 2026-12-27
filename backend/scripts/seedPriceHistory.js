@@ -1,11 +1,14 @@
 // Creates the price_history table and fills 2 years of SAMPLE prices, so the charts and the
-// year-on-year comparison have something to draw. Today's value is the current market price.
+// year-on-year comparison have something to draw. Everything it adds is marked 'sample'.
 // Crops that already have real imported data are left alone. Safe to run again.
 // Usage:  npm run history
 require('dotenv').config();
 const db = require('../db');
 
 const DAYS = 730;
+
+// Starting price (Rs per kg) used only to shape the SAMPLE curves
+const BASE_PRICES = { Wheat: 24.5, Rice: 23.5, Soybean: 49, Chickpea: 56.5, Tomato: 17.5, Onion: 15 };
 
 function seeded(text) {
   let h = 1779033703 ^ text.length;
@@ -35,7 +38,7 @@ function seeded(text) {
         INDEX (crop_name, price_date)
       )`);
 
-    const [prices] = await db.query('SELECT crop_name, price_per_kg FROM market_prices');
+    const prices = Object.entries(BASE_PRICES).map(([crop_name, price_per_kg]) => ({ crop_name, price_per_kg }));
     for (const { crop_name, price_per_kg } of prices) {
       const [[{ real_rows }]] = await db.query(
         "SELECT COUNT(*) AS real_rows FROM price_history WHERE crop_name = ? AND source IN ('import', 'live')", [crop_name]);
@@ -55,7 +58,7 @@ function seeded(text) {
         const trend = -yearTrend * (d / 365);
         series.push(1 + season + trend + noise);
       }
-      const scale = today / series[series.length - 1];   // make today's value equal the real price
+      const scale = today / series[series.length - 1];   // make today's value equal the starting price
       const rows = series.map((f, i) => [crop_name, Math.round(f * scale * 100) / 100, DAYS - 1 - i, 'sample']);
 
       for (let i = 0; i < rows.length; i += 200) {
