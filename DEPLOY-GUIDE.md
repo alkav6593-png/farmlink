@@ -59,26 +59,20 @@ On github.com click New repository, name it `farmlink`, keep it **Private**, cli
 
 Check on github.com that you see the `backend` and `farmlink` folders and NO `.env` file.
 
-## Part 3: Online backend (Render)
-1. Go to https://render.com and sign up with GitHub.
-2. New > **Web Service** > connect your `farmlink` repository.
-3. Settings:
-   - Name: `farmlink-api` (any name)
-   - Root Directory: `backend`
-   - Runtime: Node
-   - Build Command: `npm install`
-   - Start Command: `npm start`
-   - Instance Type: **Free**
-4. Environment Variables (Add each one):
-   - `DB_HOST` = the TiDB host
-   - `DB_PORT` = `4000`
-   - `DB_USER` = the TiDB user (with the prefix)
-   - `DB_PASSWORD` = the TiDB password
-   - `DB_NAME` = `farmlink`
-   - `DB_SSL` = `true`
-   - `JWT_SECRET` = a long random text, at least 30 characters, different from your local one
-5. Click **Create Web Service**. Wait until it says Live (a few minutes).
-6. Open `https://YOUR-NAME.onrender.com/api/health`. Expected: `"database":"connected"`. The first load can take about a minute because the free plan sleeps.
+## Part 3: Online backend (Netlify Functions)
+The repository includes a Netlify Function wrapper in `backend/netlify/functions/api.js`.
+Deploy it through SnapDeploy or Netlify with the repository root.
+
+Add these environment variables in the SnapDeploy/Netlify site settings:
+- `DB_HOST`
+- `DB_PORT` = `4000`
+- `DB_USER`
+- `DB_PASSWORD`
+- `DB_NAME` = `farmlink`
+- `DB_SSL` = `true`
+- `JWT_SECRET` = a long random secret
+
+Then open `https://YOUR-SITE.netlify.app/api/health`.
 
 ## Part 4: Create the online administrator
 Render's free plan has no terminal, so run this on your own laptop. It connects to the ONLINE database. In the `backend` terminal (PowerShell), replace the CAPITAL words:
