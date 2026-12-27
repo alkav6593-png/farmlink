@@ -12,7 +12,8 @@ export default function useChartWidth(max = 860, min = 280) {
     const el = ref.current;
     if (!el) return undefined;
     const update = () => {
-      const w = Math.round(el.clientWidth) || max;
+      const w = Math.round(el.getBoundingClientRect().width);
+      if (!w) return;
       setWidth(Math.min(max, Math.max(min, w)));
     };
     update();
