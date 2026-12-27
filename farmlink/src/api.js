@@ -1,5 +1,5 @@
 // One place that talks to the backend. Every page uses api(...)
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const BASE = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '' : 'http://localhost:4000');
 
 export function getSession() {
   try {

@@ -1,7 +1,5 @@
-﻿{
-  "name": "farmlink-root",
-  "private": true,
-  "scripts": {
-    "start": "npm --prefix backend run start"
+{
+  "dependencies": {
+    "react-router-dom": "^7.18.4"
   }
 }

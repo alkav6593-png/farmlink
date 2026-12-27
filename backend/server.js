@@ -61,4 +61,8 @@ require('./db')
   .catch((err) => console.error('Could not create price_history:', err.message));
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`API running on http://localhost:${PORT}`));
+}
+
+module.exports = app;

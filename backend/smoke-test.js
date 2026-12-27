@@ -1,7 +1,7 @@
 // Automatic test of the whole backend. Run:  npm test
 // Needs: server running (npm run dev in another terminal) and the admin created
 // (node scripts/createAdmin.js). Uses Node 18+ built-in fetch.
-const BASE = process.env.API_URL || 'http://localhost:5000';
+const BASE = process.env.API_URL || 'http://localhost:4000';
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@farmlink.com';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@123';
 
